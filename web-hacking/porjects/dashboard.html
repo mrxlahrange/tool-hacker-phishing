@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم | HoneyMoney</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background:#0f0f0f; color:white; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: #f5b800; border-radius: 4px; }
+</style>
+</head>
+
+<body class="min-h-screen flex">
+
+<main class="flex-1 p-6">
+
+  <!-- TOP BAR -->
+  <div class="bg-gray-900 rounded-2xl shadow p-4 flex items-center justify-between mb-6 border-b-4 border-yellow-500">
+    <div class="flex items-center gap-3">
+      <img src="https://cdn.dribbble.com/userupload/29922120/file/original-64d23cf03e411fa22784f0ae80959b94.png?resize=752x&vertical=center" class="w-10 h-10 rounded-full border-2 border-yellow-500">
+      <h1 id="topName" class="text-xl font-bold text-yellow-500"></h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="logout()" class="bg-yellow-500 text-black px-3 py-1 rounded hover:bg-yellow-400 font-bold">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <!-- PROFILE SECTION -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- PROFILE CARD -->
+    <div class="bg-gray-900 rounded-2xl shadow p-6 text-center border-2 border-yellow-500">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREfBOgvOU5-AU1UIz1uJy4iR561frZY9QlRw&s" class="w-24 h-24 rounded-full mx-auto mb-3 border-2 border-yellow-500">
+      <h2 id="userName" class="text-xl font-bold text-yellow-500"></h2>
+      <p id="userEmail" class="text-gray-300 text-sm mb-4"></p>
+      <button class="w-full bg-yellow-500 text-black py-2 rounded-xl hover:bg-yellow-400 font-bold">تعديل الملف الشخصي</button>
+    </div>
+
+    <!-- BALANCE -->
+    <div class="bg-gradient-to-l from-gray-800 to-gray-900 text-yellow-500 rounded-2xl shadow p-6 lg:col-span-2 border-2 border-yellow-500">
+      <p class="opacity-70 mb-1">الرصيد الحالي</p>
+      <h3 id="userBalance" class="text-4xl font-extrabold mb-4">10 MAD</h3>
+      <p id="rewardMessage" class="text-lg font-semibold mb-4 text-yellow-300"></p>
+      <div class="flex gap-3 flex-wrap">
+        <span class="bg-yellow-500/20 px-4 py-1 rounded-full text-sm text-yellow-300">🎁 مكافأة التسجيل</span>
+        <span class="bg-yellow-500/20 px-4 py-1 rounded-full text-sm text-yellow-300">✔️ حساب مفعل</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ACTIVITY -->
+  <div class="mt-6 bg-gray-900 rounded-2xl shadow p-6 border-2 border-yellow-500">
+    <h3 class="text-lg font-bold mb-4 text-yellow-500">آخر النشاطات</h3>
+    <div id="activityList" class="space-y-3">
+      <div class="flex justify-between border-b pb-2 border-yellow-500/50">
+        <span> 23dh تسجيل حساب </span>
+        <span class="text-sm text-gray-400">اليوم</span>
+      </div>
+    </div>
+       <div id="activityList" class="space-y-3">
+      <div class="flex justify-between border-b pb-2 border-yellow-500/50">
+        <span> 60dh تسجيل حساب  </span>
+        <span class="text-sm text-gray-400">اليوم</span>
+      </div>
+    </div>
+       <div id="activityList" class="space-y-3">
+      <div class="flex justify-between border-b pb-2 border-yellow-500/50">
+        <span>تسجيل حساب 64dh</span>
+        <span class="text-sm text-gray-400">اليوم</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+if(!currentUser){
+  window.location.href = "login.html";
+}
+
+document.getElementById("userName").innerText = currentUser.name;
+document.getElementById("topName").innerText = currentUser.name;
+document.getElementById("userEmail").innerText = currentUser.email;
+
+// ربح تلقائي 500 MAD
+const rewardAmount = 5;
+currentUser.balance = (currentUser.balance || 0) + rewardAmount;
+localStorage.setItem("currentUser", JSON.stringify(currentUser));
+document.getElementById("userBalance").innerText = currentUser.balance + " MAD";
+
+// رسالة الربح
+document.getElementById("rewardMessage").innerText = `🎉 لقد ربحت ${rewardAmount} MAD!`;
+
+// Activity log
+const activityList = document.getElementById("activityList");
+const newActivity = document.createElement("div");
+newActivity.className = "flex justify-between border-b pb-2 border-yellow-500/50";
+const date = new Date();
+newActivity.innerHTML = `<span>ربح ${rewardAmount} MAD تلقائياً</span>
+<span class="text-sm text-gray-400">${date.toLocaleTimeString()}</span>`;
+activityList.prepend(newActivity);
+
+function logout(){
+  localStorage.removeItem("currentUser");
+  window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

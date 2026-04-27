@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<!-- Islamic Icon -->
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/833/833472.png">
+<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/833/833472.png">
+
+<title>Sakeenah | سكينة</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+  background: linear-gradient(135deg, #ffffff, #e6f4ea);
+  color: #064e3b;
+  overflow: hidden;
+  height: 100vh;
+  touch-action: none;
+  position: fixed;
+  width: 100%;
+  transition: all 0.4s ease;
+  font-family: 'Tajawal', sans-serif;
+}
+.dark-mode {
+  background: #064e3b !important;
+  color: white !important;
+}
+.dua-font {
+  font-family: 'Amiri', serif;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+#duaModal { display: none; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); }
+.active-dot { width: 1.5rem !important; background-color: #16a34a !important; }
+.hit-btn-active:active { transform: scale(0.9); }
+</style>
+</head>
+
+<body class="flex flex-col items-center justify-between p-6">
+
+<!-- HEADER -->
+<div class="w-full max-w-md flex flex-col gap-2 pt-4 z-50">
+  <div class="flex justify-between items-center">
+    <div class="bg-white/70 px-4 py-2 rounded-2xl shadow-md flex items-center gap-2">
+      <span id="streakDisplay" class="text-xl font-bold text-green-600">0</span>
+      <span class="font-bold uppercase text-[10px] tracking-widest text-gray-500">STREAK</span>
+    </div>
+
+    <div class="flex gap-2">
+
+      <!-- Dark Mode Button -->
+      <button id="modeBtn"
+        class="w-10 h-10 bg-green-600 text-white rounded-full flex items-center justify-center shadow-md transition active:scale-75">
+        🌙
+      </button>
+
+      <button id="deleteDuaBtn"
+        class="w-10 h-10 bg-red-500 text-white rounded-full flex items-center justify-center text-xl shadow-md active:scale-75">🗑</button>
+
+      <button id="addDuaBtn"
+        class="w-10 h-10 bg-green-600 text-white rounded-full flex items-center justify-center text-2xl shadow-md active:scale-75">+</button>
+    </div>
+  </div>
+
+  <div id="arabicDate" class="text-center text-gray-500 text-sm font-medium mt-2"></div>
+</div>
+
+<!-- MAIN -->
+<div id="swipeArea" class="w-full max-w-md grow flex flex-col justify-center gap-4 z-10">
+  <div class="bg-white/70 rounded-[3rem] p-10 shadow-xl relative border border-green-200">
+    <div id="dotsContainer" class="absolute top-8 left-1/2 -translate-x-1/2 flex gap-2"></div>
+
+    <div id="duaText" class="dua-font text-2xl leading-relaxed px-2"></div>
+
+    <div class="mt-8 flex flex-col items-center">
+      <span id="targetDisplay" class="text-green-600 font-bold text-xl">100</span>
+      <span class="text-[10px] text-gray-500 uppercase tracking-widest mt-1">الهدف</span>
+    </div>
+  </div>
+</div>
+
+<!-- COUNTER -->
+<div class="w-full max-w-md flex flex-col items-center pb-16 z-20">
+  <div id="mainCounter" class="text-8xl font-black mb-8 tabular-nums">0</div>
+
+  <button id="hitBtn"
+    class="w-48 h-48 rounded-full bg-gradient-to-tr from-green-600 to-emerald-800 shadow-xl border-[12px] border-white flex items-center justify-center text-white hit-btn-active transition-all">
+    <span class="text-2xl font-bold">ذكر</span>
+  </button>
+</div>
+
+<!-- MODAL -->
+<div id="duaModal" class="fixed inset-0 z-[100] flex items-center justify-center p-6">
+  <div class="bg-white w-full max-w-xs rounded-[2.5rem] p-8 shadow-2xl">
+    <h3 class="text-lg font-bold mb-6 text-center text-green-600">إضافة ورد جديد</h3>
+
+    <textarea id="inpText"
+      class="w-full bg-gray-100 rounded-2xl p-4 border mb-4 text-right"
+      placeholder="نص الدعاء..." rows="3"></textarea>
+
+    <input type="number" id="inpTarget"
+      class="w-full bg-gray-100 rounded-2xl p-4 border mb-6 text-center font-bold"
+      placeholder="العدد">
+
+    <div class="flex gap-4">
+      <button id="closeBtn"
+        class="flex-1 py-4 bg-gray-200 rounded-2xl text-gray-600">إلغاء</button>
+      <button id="saveBtn"
+        class="flex-1 py-4 bg-green-600 text-white rounded-2xl font-bold">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Islamic Date
+const dateOptions = { weekday:'long', year:'numeric', month:'long', day:'numeric', calendar:'islamic-umalqura' };
+document.getElementById('arabicDate').innerText =
+  new Intl.DateTimeFormat('ar-SA', dateOptions).format(new Date());
+
+// Dark Mode
+let darkMode = localStorage.getItem("sakeenahMode") === "dark";
+
+function applyMode(){
+  if(darkMode){
+    document.body.classList.add("dark-mode");
+    document.getElementById("modeBtn").innerText="☀️";
+  }else{
+    document.body.classList.remove("dark-mode");
+    document.getElementById("modeBtn").innerText="🌙";
+  }
+}
+document.getElementById("modeBtn").onclick=()=>{
+  darkMode=!darkMode;
+  localStorage.setItem("sakeenahMode",darkMode?"dark":"light");
+  applyMode();
+};
+applyMode();
+
+// Data
+const initialDuas=[
+{ text:"اللهم رحمتك أرجو، فلا تكلني إلى نفسي طرفة عين", target:100 },
+{ text:"اللهم إنك عفو تحب العفو فاعفُ عني", target:100 },
+{ text:"اللهم صلِ وسلم على نبينا محمد", target:100 }
+];
+
+let myDuas=JSON.parse(localStorage.getItem('mySakeenahDuas'))||initialDuas;
+let sessionCounts=new Array(myDuas.length).fill(0);
+let idx=0;
+let streak=parseInt(localStorage.getItem('sakeenahStreak'))||0;
+
+function refresh(){
+if(myDuas.length===0)return;
+document.getElementById('duaText').innerText=myDuas[idx].text;
+document.getElementById('targetDisplay').innerText=myDuas[idx].target;
+document.getElementById('mainCounter').innerText=sessionCounts[idx];
+document.getElementById('streakDisplay').innerText=streak;
+
+const dots=document.getElementById('dotsContainer');
+dots.innerHTML=myDuas.map((_,i)=>
+`<div class="h-1 w-2 bg-gray-300 rounded-full ${i===idx?'active-dot':''}"></div>`
+).join('');
+}
+refresh();
+
+// Counter
+document.getElementById('hitBtn').onclick=()=>{
+if(sessionCounts[idx]<myDuas[idx].target){
+sessionCounts[idx]++;
+document.getElementById('mainCounter').innerText=sessionCounts[idx];
+if(sessionCounts[idx]===myDuas[idx].target){
+streak++;
+localStorage.setItem('sakeenahStreak',streak);
+refresh();
+}
+}
+};
+
+// Add / Delete
+document.getElementById('addDuaBtn').onclick=()=>duaModal.style.display="flex";
+document.getElementById('closeBtn').onclick=()=>duaModal.style.display="none";
+
+document.getElementById('saveBtn').onclick=()=>{
+const t=inpText.value;
+const n=parseInt(inpTarget.value);
+if(t&&n){
+myDuas.push({text:t,target:n});
+sessionCounts.push(0);
+localStorage.setItem('mySakeenahDuas',JSON.stringify(myDuas));
+duaModal.style.display="none";
+idx=myDuas.length-1;
+refresh();
+}
+};
+
+document.getElementById('deleteDuaBtn').onclick=()=>{
+if(confirm("حذف هذا الدعاء؟")){
+myDuas.splice(idx,1);
+sessionCounts.splice(idx,1);
+localStorage.setItem('mySakeenahDuas',JSON.stringify(myDuas));
+idx=0;
+refresh();
+}
+};
+</script>
+
+</body>
+</html>
